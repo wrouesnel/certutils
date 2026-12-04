@@ -63,9 +63,9 @@ func GetPrivateKeyType(priv interface{}) (PrivateKeyType, error) {
 		switch key.Curve.Params().Name {
 		case elliptic.P256().Params().Name:
 			return PrivateKeyTypeEcp256, nil
-		case elliptic.P256().Params().Name:
+		case elliptic.P384().Params().Name:
 			return PrivateKeyTypeEcp384, nil
-		case elliptic.P256().Params().Name:
+		case elliptic.P521().Params().Name:
 			return PrivateKeyTypeEcp521, nil
 		default:
 			return "", &ErrUnknownPrivateKey{}
