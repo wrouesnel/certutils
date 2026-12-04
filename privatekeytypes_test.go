@@ -1,6 +1,7 @@
 package certutils
 
 import (
+	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
 
@@ -31,6 +32,21 @@ func (s *PrivateKeyTypeSuite) TestGenerateDefaultPrivateKeyType(c *C) {
 	found, err := GetPrivateKeyType(key)
 	c.Assert(err, IsNil)
 	c.Check(found, Equals, DefaultPrivateKeyType)
+}
+
+// PrivateKeyTypeRsa3072 and the string "rsa3072" are aliases of the misspelled rsa3076, and make 3072-bit keys.
+func (s *PrivateKeyTypeSuite) TestRsa3072Alias(c *C) {
+	c.Check(PrivateKeyTypeRsa3072, Equals, PrivateKeyTypeRsa3076)
+	parsed, err := ParsePrivateKeyType("rsa3072")
+	c.Assert(err, IsNil)
+	c.Check(parsed, Equals, PrivateKeyTypeRsa3072)
+	c.Check(PrivateKeyType("rsa3072").IsValid(), Equals, true)
+	key, err := GeneratePrivateKey("rsa3072")
+	c.Assert(err, IsNil)
+	c.Check(key.(*rsa.PrivateKey).N.BitLen(), Equals, 3072)
+	found, err := GetPrivateKeyType(key)
+	c.Assert(err, IsNil)
+	c.Check(found, Equals, PrivateKeyTypeRsa3072)
 }
 
 // Authorities sign requests of keys of other types than their own.

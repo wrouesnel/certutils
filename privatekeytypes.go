@@ -32,6 +32,22 @@ func (e ErrUnknownPrivateKey) Error() string {
 // ENUM(rsa2048, rsa3076, rsa4096, ecp256, ecp384, ecp521)
 type PrivateKeyType string
 
+// PrivateKeyTypeRsa3072 is a 3072-bit RSA key: it is the correctly spelled name for PrivateKeyTypeRsa3076.
+//
+// The enum value was misspelled "rsa3076" when it was added, though it has always generated 3072-bit
+// keys. It is kept, as is the string "rsa3076", which GetPrivateKeyType returns and which existing
+// callers and configuration may store, so this alias has the same value. The string "rsa3072" is also
+// accepted by ParsePrivateKeyType (and so IsValid) and by GeneratePrivateKey.
+const PrivateKeyTypeRsa3072 = PrivateKeyTypeRsa3076
+
+// privateKeyTypeRsa3072Name is the correctly spelled string for PrivateKeyTypeRsa3072.
+const privateKeyTypeRsa3072Name = "rsa3072"
+
+func init() {
+	// The enum's lookup table is generated, so the alias is added here, where regenerating keeps it.
+	_PrivateKeyTypeValue[privateKeyTypeRsa3072Name] = PrivateKeyTypeRsa3072
+}
+
 // DefaultPrivateKeyType is the key type GeneratePrivateKey generates when it is given no type.
 //
 // It is ECDSA P-384, not P-256. In December 2026 the NSA advised an accelerated move to post-quantum
@@ -89,8 +105,11 @@ func GetPrivateKeyType(priv interface{}) (PrivateKeyType, error) {
 // GeneratePrivateKey generates a new secure private key based on the type requested.
 // An empty keyType generates a key of DefaultPrivateKeyType.
 func GeneratePrivateKey(keyType PrivateKeyType) (interface{}, error) {
-	if keyType == "" {
+	switch keyType {
+	case "":
 		keyType = DefaultPrivateKeyType
+	case privateKeyTypeRsa3072Name:
+		keyType = PrivateKeyTypeRsa3072
 	}
 	switch keyType {
 	case PrivateKeyTypeRsa2048:

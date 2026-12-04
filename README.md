@@ -34,13 +34,16 @@ Why:
 Neither says P-256 is broken. If you use this library:
 
 - **To generate CA keys,** use `PrivateKeyTypeEcp384` (or the default),
-  `PrivateKeyTypeEcp521` or `PrivateKeyTypeRsa3076`/`PrivateKeyTypeRsa4096`, and re-issue any CA
+  `PrivateKeyTypeEcp521` or `PrivateKeyTypeRsa3072`/`PrivateKeyTypeRsa4096`, and re-issue any CA
   that has a P-256 key. Chrome's distrust covers only chains to its own root store, but other
   clients may follow.
 - **If you pass `PrivateKeyTypeEcp256` explicitly,** switch to `PrivateKeyTypeEcp384` or pass an
   empty type to follow the default.
 - **Check that relying systems accept P-384.** Almost every TLS stack does, but some constrained
   or embedded clients only implement P-256.
+
+`PrivateKeyTypeRsa3072` (string `rsa3072`) is an alias for the misspelled `PrivateKeyTypeRsa3076`
+(string `rsa3076`), which is kept for compatibility. Both generate 3072-bit RSA keys.
 
 P-384 and RSA are an interim step: neither protects against a quantum computer. The long-term
 move is to post-quantum signatures such as ML-DSA.
