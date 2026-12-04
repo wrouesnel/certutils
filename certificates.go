@@ -211,6 +211,10 @@ func CsrToCertificateTemplate(csr *x509.CertificateRequest, parameters SigningPa
 // SignCertificate signs a CSR for use as a TLS server certificate
 func SignCertificate(csr *x509.CertificateRequest, authority *x509.Certificate, authorityKey interface{}, parameters SigningParameters) (*x509.Certificate, error) {
 	certificate := CsrToCertificateTemplate(csr, parameters)
+	// The certificate is signed by the authority's key, so with an algorithm of its type (which
+	// x509.CreateCertificate chooses), not the request's: the request is signed by its own key,
+	// which may be another type.
+	certificate.SignatureAlgorithm = x509.UnknownSignatureAlgorithm
 
 	if authority == nil {
 		authority = certificate
