@@ -23,6 +23,16 @@ func (s *PrivateKeyTypeSuite) TestGetPrivateKeyType(c *C) {
 	}
 }
 
+// An empty key type generates a key of the default type, which is P-384.
+func (s *PrivateKeyTypeSuite) TestGenerateDefaultPrivateKeyType(c *C) {
+	c.Check(DefaultPrivateKeyType, Equals, PrivateKeyTypeEcp384)
+	key, err := GeneratePrivateKey("")
+	c.Assert(err, IsNil)
+	found, err := GetPrivateKeyType(key)
+	c.Assert(err, IsNil)
+	c.Check(found, Equals, DefaultPrivateKeyType)
+}
+
 // Authorities sign requests of keys of other types than their own.
 func (s *PrivateKeyTypeSuite) TestSignOtherKeyTypes(c *C) {
 	authorityKey, err := GeneratePrivateKey(PrivateKeyTypeEcp256)

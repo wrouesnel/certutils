@@ -25,9 +25,20 @@ func (e ErrUnknownPrivateKey) Error() string {
 	return "unknown private key type"
 }
 
-// PrivateKeyType is the list of allowable RSA bit lengths
+// PrivateKeyType is the list of allowable private key types.
+//
+// ecp256 remains available for compatibility, but is not recommended for new keys: see
+// DefaultPrivateKeyType.
 // ENUM(rsa2048, rsa3076, rsa4096, ecp256, ecp384, ecp521)
 type PrivateKeyType string
+
+// DefaultPrivateKeyType is the key type GeneratePrivateKey generates when it is given no type.
+//
+// It is ECDSA P-384, not P-256. In December 2026 the NSA advised an accelerated move to post-quantum
+// cryptography, listing elliptic curves other than P-384 and P-521 among the algorithms to find and
+// replace, and Chrome announced it will stop trusting P-256 certificate authority keys from
+// 15 March 2027, recommending P-384 or RSA of at least 3072 bits instead.
+const DefaultPrivateKeyType = PrivateKeyTypeEcp384
 
 // PublicKey detects the type of key and returns its PublicKey.
 func PublicKey(priv interface{}) interface{} {
@@ -76,7 +87,11 @@ func GetPrivateKeyType(priv interface{}) (PrivateKeyType, error) {
 }
 
 // GeneratePrivateKey generates a new secure private key based on the type requested.
+// An empty keyType generates a key of DefaultPrivateKeyType.
 func GeneratePrivateKey(keyType PrivateKeyType) (interface{}, error) {
+	if keyType == "" {
+		keyType = DefaultPrivateKeyType
+	}
 	switch keyType {
 	case PrivateKeyTypeRsa2048:
 		return rsa.GenerateKey(rand.Reader, 2048)
